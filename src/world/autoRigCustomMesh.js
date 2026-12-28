@@ -83,17 +83,18 @@ export function convertCustomMeshToSkinned(mesh, material) {
       let vx = normPos.getX(i);
       let vy = normPos.getY(i);
       let vz = normPos.getZ(i);
-      if (vy > 1.48 && vy < 1.71 && vz > 0.045 && Math.abs(vx) < 0.098) {
-        const isNose = Math.abs(vx) < 0.022 && vy > 1.545 && vy < 1.625;
-        const wSmooth = isNose ? 0.14 : 0.44;
+      if (vy > 1.48 && vy < 1.71 && vz > 0.042 && Math.abs(vx) < 0.126) {
+        const isNose = Math.abs(vx) < 0.022 && vy > 1.555 && vy < 1.625;
+        const isMouthPucker = Math.abs(vx) < 0.048 && vy > 1.505 && vy < 1.558 && vz > 0.12;
+        const wSmooth = isNose ? 0.12 : isMouthPucker ? 0.78 : 0.54;
         vx = THREE.MathUtils.lerp(vx, sumX[i] / cnt[i], wSmooth);
         vy = THREE.MathUtils.lerp(vy, sumY[i] / cnt[i], wSmooth);
         vz = THREE.MathUtils.lerp(vz, sumZ[i] / cnt[i], wSmooth);
       }
-      if (vy > 1.58 && vy < 1.662 && Math.abs(vx) > 0.020 && Math.abs(vx) < 0.108 && vz > 0.130) {
-        const wy = THREE.MathUtils.smoothstep(vy, 1.58, 1.604) * (1 - THREE.MathUtils.smoothstep(vy, 1.640, 1.662));
-        const wx = THREE.MathUtils.smoothstep(Math.abs(vx), 0.020, 0.032) * (1 - THREE.MathUtils.smoothstep(Math.abs(vx), 0.090, 0.108));
-        vz = THREE.MathUtils.lerp(vz, 0.134, wy * wx * 0.88);
+      if (vy > 1.575 && vy < 1.668 && Math.abs(vx) > 0.020 && Math.abs(vx) < 0.128 && vz > 0.126) {
+        const wy = THREE.MathUtils.smoothstep(vy, 1.575, 1.600) * (1 - THREE.MathUtils.smoothstep(vy, 1.644, 1.668));
+        const wx = THREE.MathUtils.smoothstep(Math.abs(vx), 0.020, 0.032) * (1 - THREE.MathUtils.smoothstep(Math.abs(vx), 0.106, 0.128));
+        vz = THREE.MathUtils.lerp(vz, 0.132, wy * wx * 0.90);
       }
       normPos.setXYZ(i, vx, vy, vz);
     }
