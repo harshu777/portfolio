@@ -28,6 +28,8 @@ export class JourneyWorld {
     this.raycaster = new THREE.Raycaster();
     this.pointerNDC = new THREE.Vector2();
     this.hoveredCard = null;
+    this.charDragState = null;
+    this.suppressNextCanvasClick = false;
     this.tooltipEl = document.getElementById("worldTooltip");
     this.tooltipTitleEl = document.getElementById("worldTooltipTitle");
     this.tooltipSubEl = document.getElementById("worldTooltipSub");
@@ -198,23 +200,75 @@ export class JourneyWorld {
     };
     window.addEventListener("resize", this.onResize, { passive: true });
 
-    if (!this.isTouch) {
-      this.onPointerMove = (e) => {
-        if (!this.reducedMotion) {
-          this.targetPointer.x = (e.clientX / window.innerWidth - 0.5) * 2;
-          this.targetPointer.y = (e.clientY / window.innerHeight - 0.5) * 2;
-        }
-        this.pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
-        this.pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
-        this.updateHoverTooltip(e);
+    this.onPointerDown = (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (e.target?.closest?.("a, button, nav, .chapter-card, .hud-header, .journey-footer")) return;
+      if (!(this.characterTest || this.character?.isIdle())) return;
+      if (!this.isPointerOnCharacter(e.clientX, e.clientY)) return;
+
+      this.charDragState = {
+        pointerId: e.pointerId,
+        lastX: e.clientX,
+        movedPx: 0,
       };
-      this.onPointerLeave = () => this.clearHoverTooltip();
-      window.addEventListener("pointermove", this.onPointerMove, { passive: true });
-      document.addEventListener("mouseleave", this.onPointerLeave, { passive: true });
-      window.addEventListener("blur", this.onPointerLeave, { passive: true });
-    }
+      this.character.isDraggingInspect = true;
+      this.hoveredCard = null;
+      if (this.tooltipEl) this.tooltipEl.hidden = true;
+      if (this.canvas) this.canvas.style.cursor = "grabbing";
+    };
+    window.addEventListener("pointerdown", this.onPointerDown);
+
+    this.onPointerMove = (e) => {
+      if (this.charDragState && e.pointerId === this.charDragState.pointerId) {
+        const dx = e.clientX - this.charDragState.lastX;
+        this.charDragState.movedPx += Math.abs(dx);
+        this.charDragState.lastX = e.clientX;
+        this.character?.rotateInspectBy(dx * 0.012);
+        return;
+      }
+
+      if (this.isTouch) return;
+
+      if (!this.reducedMotion) {
+        this.targetPointer.x = (e.clientX / window.innerWidth - 0.5) * 2;
+        this.targetPointer.y = (e.clientY / window.innerHeight - 0.5) * 2;
+      }
+      this.pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+      this.pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      this.updateHoverTooltip(e);
+    };
+    this.onPointerUp = (e) => {
+      if (!this.charDragState || e.pointerId !== this.charDragState.pointerId) return;
+      const moved = this.charDragState.movedPx;
+      this.charDragState = null;
+      if (this.character) this.character.isDraggingInspect = false;
+      this.suppressNextCanvasClick = true;
+
+      if (moved < 5) {
+        this.character?.stepInspect90();
+      }
+      if (this.canvas) {
+        this.canvas.style.cursor = this.isPointerOnCharacter(e.clientX, e.clientY) ? "grab" : "";
+      }
+    };
+    this.onPointerLeave = () => {
+      if (this.charDragState) {
+        this.charDragState = null;
+        if (this.character) this.character.isDraggingInspect = false;
+      }
+      this.clearHoverTooltip();
+    };
+    window.addEventListener("pointermove", this.onPointerMove, { passive: true });
+    window.addEventListener("pointerup", this.onPointerUp);
+    window.addEventListener("pointercancel", this.onPointerUp);
+    document.addEventListener("mouseleave", this.onPointerLeave, { passive: true });
+    window.addEventListener("blur", this.onPointerLeave, { passive: true });
 
     this.onClick = (e) => {
+      if (this.suppressNextCanvasClick) {
+        this.suppressNextCanvasClick = false;
+        return;
+      }
       if (!this.camera || !this.environment?.hotspots?.length) return;
       // Ignore clicks on UI controls
       if (e.target.closest("a, button, nav, .chapter-card")) return;
@@ -229,6 +283,14 @@ export class JourneyWorld {
       }
     };
     window.addEventListener("click", this.onClick);
+  }
+
+  isPointerOnCharacter(clientX, clientY) {
+    if (!this.camera || !this.character?.root) return false;
+    const x = (clientX / window.innerWidth) * 2 - 1;
+    const y = -(clientY / window.innerHeight) * 2 + 1;
+    this.raycaster.setFromCamera({ x, y }, this.camera);
+    return this.raycaster.intersectObject(this.character.root, true).length > 0;
   }
 
   findHotspotAtClient(clientX, clientY) {
@@ -248,35 +310,53 @@ export class JourneyWorld {
 
   clearHoverTooltip() {
     this.hoveredCard = null;
-    if (this.canvas) this.canvas.style.cursor = "";
+    if (this.canvas && !this.charDragState) this.canvas.style.cursor = "";
     if (this.tooltipEl) this.tooltipEl.hidden = true;
   }
 
+  showTooltipAt(clientX, clientY, title, subtitle) {
+    if (!this.tooltipEl) return;
+    if (this.tooltipTitleEl) this.tooltipTitleEl.textContent = title;
+    if (this.tooltipSubEl) this.tooltipSubEl.textContent = subtitle;
+    this.tooltipEl.hidden = false;
+    const tw = this.tooltipEl.offsetWidth || 260;
+    const th = this.tooltipEl.offsetHeight || 58;
+    const tx = Math.min(Math.max(12, clientX + 16), window.innerWidth - tw - 12);
+    const ty = Math.max(12, clientY - th - 14);
+    this.tooltipEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+  }
+
   updateHoverTooltip(e) {
-    if (e.target?.closest?.("a, button, nav, .chapter-card")) {
+    if (e.target?.closest?.("a, button, nav, .chapter-card, .hud-header, .journey-footer")) {
       this.clearHoverTooltip();
       return;
     }
+
     const obj = this.findHotspotAtClient(e.clientX, e.clientY);
     if (obj?.userData.externalUrl) {
       this.hoveredCard = obj;
       if (this.canvas) this.canvas.style.cursor = "pointer";
-      if (this.tooltipEl) {
-        if (this.tooltipTitleEl) {
-          this.tooltipTitleEl.textContent = obj.userData.tooltipTitle || obj.userData.label || "Open Link ↗";
-        }
-        if (this.tooltipSubEl) {
-          this.tooltipSubEl.textContent = obj.userData.tooltipSubtitle || obj.userData.externalUrl;
-        }
-        this.tooltipEl.hidden = false;
-        const tw = this.tooltipEl.offsetWidth || 260;
-        const th = this.tooltipEl.offsetHeight || 58;
-        const tx = Math.min(Math.max(12, e.clientX + 16), window.innerWidth - tw - 12);
-        const ty = Math.max(12, e.clientY - th - 14);
-        this.tooltipEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-      }
+      this.showTooltipAt(
+        e.clientX,
+        e.clientY,
+        obj.userData.tooltipTitle || obj.userData.label || "Open Link ↗",
+        obj.userData.tooltipSubtitle || obj.userData.externalUrl
+      );
       return;
     }
+
+    if ((this.characterTest || this.character?.isIdle()) && this.isPointerOnCharacter(e.clientX, e.clientY)) {
+      this.hoveredCard = null;
+      if (this.canvas) this.canvas.style.cursor = "grab";
+      this.showTooltipAt(
+        e.clientX,
+        e.clientY,
+        "Harshal Baviskar // 3D Inspect",
+        "Click or drag horizontally to rotate"
+      );
+      return;
+    }
+
     this.clearHoverTooltip();
   }
 
@@ -515,7 +595,12 @@ export class JourneyWorld {
     this.timer?.dispose();
     this.character?.dispose();
     window.removeEventListener("resize", this.onResize);
+    if (this.onPointerDown) window.removeEventListener("pointerdown", this.onPointerDown);
     if (this.onPointerMove) window.removeEventListener("pointermove", this.onPointerMove);
+    if (this.onPointerUp) {
+      window.removeEventListener("pointerup", this.onPointerUp);
+      window.removeEventListener("pointercancel", this.onPointerUp);
+    }
     if (this.onPointerLeave) {
       document.removeEventListener("mouseleave", this.onPointerLeave);
       window.removeEventListener("blur", this.onPointerLeave);

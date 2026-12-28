@@ -6,12 +6,155 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { convertCustomMeshToSkinned } from "./autoRigCustomMesh.js";
 
 /**
+ * Paints a crisp 512x512 stylized editorial front-face CanvasTexture (warm skin shading,
+ * natural brows, almond smiling eyes, confident smile, groomed beard & hairline fade).
+ */
+function makeCustomFaceTexture() {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext("2d");
+
+  // Warm South-Asian matte skin base matching linear zoneCol
+  ctx.fillStyle = "#a27256";
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Soft 3D cheekbone highlight + nose/temple/chin sculpting gradients
+  const glow = ctx.createRadialGradient(256, 225, 24, 256, 245, 240);
+  glow.addColorStop(0, "rgba(218, 168, 134, 0.34)");
+  glow.addColorStop(0.65, "rgba(162, 114, 86, 0.0)");
+  glow.addColorStop(1, "rgba(74, 46, 32, 0.35)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle forehead hair fade at very top (cy = 0..64)
+  const hairGrad = ctx.createLinearGradient(0, 24, 0, 74);
+  hairGrad.addColorStop(0, "rgba(20, 20, 24, 0.96)");
+  hairGrad.addColorStop(0.65, "rgba(24, 22, 22, 0.45)");
+  hairGrad.addColorStop(1, "rgba(24, 22, 22, 0)");
+  ctx.fillStyle = hairGrad;
+  ctx.fillRect(0, 0, 512, 76);
+
+  // Subtle nose wing shading & bridge highlight
+  ctx.fillStyle = "rgba(115, 70, 50, 0.28)";
+  ctx.beginPath();
+  ctx.ellipse(256, 276, 32, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(215, 168, 136, 0.26)";
+  ctx.beginPath();
+  ctx.ellipse(256, 228, 12, 40, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Softly contoured groomed full jawline beard + chin + sideburns (wrapping tightly around smile)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(36, 200);
+  ctx.quadraticCurveTo(64, 298, 128, 336);
+  ctx.quadraticCurveTo(188, 355, 256, 353);
+  ctx.quadraticCurveTo(324, 355, 384, 336);
+  ctx.quadraticCurveTo(448, 298, 476, 200);
+  ctx.lineTo(492, 512);
+  ctx.lineTo(20, 512);
+  ctx.closePath();
+  ctx.filter = "blur(8px)";
+  const beardGrad = ctx.createLinearGradient(0, 290, 0, 495);
+  beardGrad.addColorStop(0, "rgba(32, 26, 24, 0.72)");
+  beardGrad.addColorStop(0.32, "rgba(22, 18, 18, 0.94)");
+  beardGrad.addColorStop(1, "rgba(16, 14, 15, 0.98)");
+  ctx.fillStyle = beardGrad;
+  ctx.fill();
+  ctx.restore();
+
+  // Groomed dark moustache arching cleanly over confident smile (no pale mouth halo)
+  ctx.save();
+  ctx.filter = "blur(2.5px)";
+  ctx.fillStyle = "#191514";
+  ctx.beginPath();
+  ctx.moveTo(192, 344);
+  ctx.quadraticCurveTo(226, 316, 256, 326);
+  ctx.quadraticCurveTo(286, 316, 320, 344);
+  ctx.quadraticCurveTo(286, 338, 256, 340);
+  ctx.quadraticCurveTo(226, 338, 192, 344);
+  ctx.fill();
+  ctx.restore();
+
+  // Confident gentle smile (warm thin lips + subtle horizontal smile curve)
+  ctx.fillStyle = "#8a5343";
+  ctx.beginPath();
+  ctx.moveTo(206, 349);
+  ctx.quadraticCurveTo(256, 365, 306, 349);
+  ctx.quadraticCurveTo(256, 353, 206, 349);
+  ctx.fill();
+
+  ctx.fillStyle = "#e4ddd5";
+  ctx.beginPath();
+  ctx.moveTo(212, 349);
+  ctx.quadraticCurveTo(256, 359, 300, 349);
+  ctx.quadraticCurveTo(256, 351, 212, 349);
+  ctx.fill();
+
+  // Natural arched eyebrows & expressive warm almond eyes behind Wayfarer glasses
+  [-1, 1].forEach((side) => {
+    const ex = 256 + side * 88;
+    const ey = 194;
+
+    // Tapered dark-espresso eyebrow arch sitting naturally just above the upper frame rim
+    ctx.strokeStyle = "#201916";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.moveTo(ex - side * 42, 152);
+    ctx.quadraticCurveTo(ex + side * 6, 138, ex + side * 44, 154);
+    ctx.stroke();
+
+    // Soft warm upper lid shadow + toned sclera + dark brown iris
+    ctx.fillStyle = "rgba(88, 52, 36, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(ex, ey - 3, 27, 13, side * -0.04, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#d8cec4";
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, 22, 9.5, side * -0.03, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#26160f";
+    ctx.beginPath();
+    ctx.arc(ex, ey, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#0b090a";
+    ctx.beginPath();
+    ctx.arc(ex, ey, 4.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.beginPath();
+    ctx.arc(ex - 2.8, ey - 2.8, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sleek dark upper eyelid lash line
+    ctx.strokeStyle = "#19120f";
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.moveTo(ex - 23, ey + 1);
+    ctx.quadraticCurveTo(ex, ey - 12, ex + 23, ey + 1);
+    ctx.stroke();
+  });
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/**
  * Adds a subtle view-dependent dual-tone Fresnel rim highlight (#39FF14 subtle edge + #F5A623 warm fill)
  * onto dark PBR materials without altering underlying skinning or clothing textures.
  * When `avatarDetailing` is enabled, also injects clean linear-space multi-zone PBR material
  * separation (matte dark sneakers + #39FF14 heel accents, slate cargo joggers with cuffs &
  * symmetrical back pockets, matte charcoal techwear hoodie + #39FF14 raglan seam piping,
- * exposed hands/neck skin, and matte hair) with zero checkerboard/UV artifacts.
+ * exposed hands/neck skin, planar face portrait texture, and matte hair).
  */
 function applyStylizedRimShader(material, options = {}) {
   const leftRim = new THREE.Color(options.leftRim || "#39FF14");
@@ -19,20 +162,25 @@ function applyStylizedRimShader(material, options = {}) {
   const strength = options.strength ?? 0.18;
   const power = options.power ?? 3.2;
   const avatarDetailing = Boolean(options.avatarDetailing);
+  const faceTex = options.faceTex || null;
 
   material.customProgramCacheKey = () =>
-    `cyber_rim_${avatarDetailing ? "det_" : ""}${leftRim.getHexString()}_${rightRim.getHexString()}_${strength}`;
+    `cyber_rim_${avatarDetailing ? "det2_" : ""}${leftRim.getHexString()}_${rightRim.getHexString()}_${strength}`;
   material.userData.rimUniforms = {
     uRimLeft: { value: leftRim },
     uRimRight: { value: rightRim },
     uRimStrength: { value: strength },
     uRimPower: { value: power },
+    uFaceTex: { value: faceTex },
   };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uRimLeft = material.userData.rimUniforms.uRimLeft;
     shader.uniforms.uRimRight = material.userData.rimUniforms.uRimRight;
     shader.uniforms.uRimStrength = material.userData.rimUniforms.uRimStrength;
     shader.uniforms.uRimPower = material.userData.rimUniforms.uRimPower;
+    if (faceTex) {
+      shader.uniforms.uFaceTex = material.userData.rimUniforms.uFaceTex;
+    }
 
     if (avatarDetailing) {
       shader.vertexShader = shader.vertexShader
@@ -61,7 +209,7 @@ function applyStylizedRimShader(material, options = {}) {
         uniform vec3 uRimRight;
         uniform float uRimStrength;
         uniform float uRimPower;
-        ${avatarDetailing ? "varying vec3 vAvatarLocalPos;" : ""}
+        ${avatarDetailing ? "uniform sampler2D uFaceTex;\nvarying vec3 vAvatarLocalPos;" : ""}
         `
       );
 
@@ -81,7 +229,7 @@ function applyStylizedRimShader(material, options = {}) {
           vec3 cuffCol     = vec3(0.009, 0.012, 0.017);
           vec3 hoodieCol   = vec3(0.016, 0.020, 0.027);
           vec3 hoodTrimCol = vec3(0.013, 0.017, 0.023);
-          vec3 skinCol     = vec3(0.38, 0.16, 0.08);
+          vec3 skinCol     = vec3(0.35, 0.175, 0.100);
           vec3 hairCol     = vec3(0.009, 0.010, 0.013);
 
           // Zones by height (bottom -> top)
@@ -90,22 +238,33 @@ function applyStylizedRimShader(material, options = {}) {
           float isPants     = smoothstep(0.125, 0.145, ay);
           float isWaistHem  = smoothstep(0.835, 0.855, ay) * (1.0 - smoothstep(0.885, 0.905, ay));
           float isHoodie    = smoothstep(0.845, 0.865, ay);
-          float isNeckMask  = smoothstep(1.525, 1.545, ay) * (1.0 - smoothstep(1.575, 1.605, ay)) * (1.0 - smoothstep(0.078, 0.095, length(ap.xz)));
-          float isHair      = smoothstep(1.565, 1.600, ay);
+          float axHead      = abs(ap.x);
+
+          // Projected front-face CanvasTexture + subtle side ears + strict throat collar V-opening
+          float isNeckMask  = smoothstep(1.44, 1.47, ay) * (1.0 - smoothstep(1.56, 1.59, ay)) * (1.0 - smoothstep(0.048, 0.066, length(ap.xz)));
+          float hairlineY   = 1.704 + smoothstep(0.02, 0.08, axHead) * 0.008;
+          float isFrontFace = smoothstep(-0.022, 0.010, ap.z) * smoothstep(1.482, 1.505, ay) * (1.0 - smoothstep(hairlineY, hairlineY + 0.024, ay)) * (1.0 - smoothstep(0.106, 0.125, axHead));
+          float isEars      = smoothstep(1.565, 1.580, ay) * (1.0 - smoothstep(1.630, 1.645, ay)) * smoothstep(0.088, 0.100, axHead) * (1.0 - smoothstep(0.115, 0.128, axHead)) * smoothstep(-0.032, -0.008, ap.z) * (1.0 - smoothstep(0.032, 0.052, ap.z));
+          float isSideburn  = smoothstep(1.56, 1.58, ay) * (1.0 - smoothstep(1.70, 1.72, ay)) * smoothstep(0.092, 0.104, axHead) * smoothstep(0.035, -0.015, ap.z);
+          float isHair      = clamp(smoothstep(1.565, 1.600, ay) * (1.0 - clamp(isFrontFace + isEars, 0.0, 1.0)) + isSideburn * (1.0 - isEars), 0.0, 1.0);
+
+          vec2 faceUv = vec2(clamp((ap.x + 0.108) / 0.216, 0.0, 1.0), clamp((ay - 1.45) / 0.28, 0.0, 1.0));
+          vec3 faceTexCol = texture2D(uFaceTex, faceUv).rgb;
 
           // Dropped rounded hood & dark ribbed cuffs (zero UV bleed)
           float isDroppedHood = smoothstep(1.36, 1.41, ay) * (1.0 - smoothstep(1.535, 1.565, ay)) * smoothstep(0.03, -0.05, ap.z);
           isNeckMask *= (1.0 - isDroppedHood);
-          float isHand = smoothstep(0.39, 0.425, abs(ap.x)) * (1.0 - smoothstep(0.91, 0.96, ay)) * smoothstep(0.70, 0.74, ay);
-          float isSleeveCuff = smoothstep(0.34, 0.37, abs(ap.x)) * (1.0 - smoothstep(0.385, 0.41, abs(ap.x))) * (1.0 - smoothstep(0.95, 1.02, ay));
+          float isHand = smoothstep(0.39, 0.425, axHead) * (1.0 - smoothstep(0.91, 0.96, ay)) * smoothstep(0.70, 0.74, ay);
+          float isSleeveCuff = smoothstep(0.34, 0.37, axHead) * (1.0 - smoothstep(0.385, 0.41, axHead)) * (1.0 - smoothstep(0.95, 1.02, ay));
 
           vec3 zoneCol = mix(shoeSoleCol, sneakerCol, isUpperShoe);
           zoneCol = mix(zoneCol, cargoCol, isPants);
           zoneCol = mix(zoneCol, hoodieCol, isHoodie);
           zoneCol = mix(zoneCol, cuffCol, clamp(isAnkleCuff + isWaistHem + isSleeveCuff, 0.0, 1.0));
           zoneCol = mix(zoneCol, hoodTrimCol, isDroppedHood * 0.78);
-          zoneCol = mix(zoneCol, skinCol, clamp(isNeckMask + isHand, 0.0, 1.0));
           zoneCol = mix(zoneCol, hairCol, isHair);
+          zoneCol = mix(zoneCol, skinCol, clamp(isNeckMask + isEars + isHand, 0.0, 1.0));
+          zoneCol = mix(zoneCol, faceTexCol, isFrontFace);
 
           // Symmetrical back seat pockets (L & R stitched rectangular outlines) + cargo thigh pocket flaps
           float axP = abs(ap.x);
@@ -127,11 +286,13 @@ function applyStylizedRimShader(material, options = {}) {
           /* glsl */ `
           #include <roughnessmap_fragment>
           float ayR = vAvatarLocalPos.y;
+          float azR = vAvatarLocalPos.z;
           float rVal = mix(0.84, 0.72, smoothstep(0.028, 0.038, ayR));
           rVal = mix(rVal, 0.82, smoothstep(0.125, 0.145, ayR));
           rVal = mix(rVal, 0.78, smoothstep(0.845, 0.865, ayR));
-          rVal = mix(rVal, 0.58, smoothstep(1.525, 1.545, ayR) * (1.0 - smoothstep(1.575, 1.605, ayR)));
-          rVal = mix(rVal, 0.80, smoothstep(1.565, 1.600, ayR));
+          float faceRoughMask = smoothstep(1.46, 1.50, ayR) * (1.0 - smoothstep(1.70, 1.73, ayR)) * smoothstep(0.01, 0.04, azR);
+          rVal = mix(rVal, 0.82, smoothstep(1.565, 1.600, ayR));
+          rVal = mix(rVal, 0.68, faceRoughMask);
           roughnessFactor = rVal;
           `
         )
@@ -232,6 +393,9 @@ export class DevOpsCharacter {
     this.customRig = null;
     this.customWalkPhase = 0.65;
     this.customWalkWeight = 0;
+    this.inspectTargetYaw = 0;
+    this.inspectYaw = 0;
+    this.isDraggingInspect = false;
 
     this._vA = new THREE.Vector3();
     this._vB = new THREE.Vector3();
@@ -267,6 +431,7 @@ export class DevOpsCharacter {
         });
 
         if (sourceMesh) {
+          const faceTex = this.track(makeCustomFaceTexture());
           const customMat = this.track(
             applyStylizedRimShader(
               new THREE.MeshPhysicalMaterial({
@@ -282,6 +447,7 @@ export class DevOpsCharacter {
                 strength: 0.18,
                 power: 3.3,
                 avatarDetailing: true,
+                faceTex,
               }
             )
           );
@@ -300,9 +466,10 @@ export class DevOpsCharacter {
           this.customRig = bones;
           this.root.add(rigRoot);
 
-          // Mount beveled aluminum DevOps laptop + slim crossbody messenger sleeve onto bones
+          // Mount beveled aluminum DevOps laptop + slim crossbody messenger sleeve + crisp 3D eyeglasses
           this.attachLaptopToCustomSpine(bones.spine);
           this.attachSidebagToCustomHips(bones.hips, bones.spine);
+          this.attachEyeglassesToCustomSpine(bones.spine);
           this.isLoaded = true;
           dracoLoader.dispose();
           return;
@@ -665,6 +832,97 @@ export class DevOpsCharacter {
   }
 
   /**
+   * Builds slim seamless Wayfarer-style matte-acetate 3D eyeglasses via extruded frame shapes.
+   */
+  attachEyeglassesToCustomSpine(spineBone) {
+    if (!spineBone) return;
+    const g = new THREE.Group();
+    g.name = "CustomEyeglasses";
+    // spineBone is at y = 1.08; eye center is 1.622 -> local y = 0.542, clean clearance at z = 0.156
+    g.position.set(0, 0.542, 0.156);
+
+    const frameMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: new THREE.Color("#0c0f14"),
+        roughness: 0.30,
+        metalness: 0.18,
+      })
+    );
+    const lensMat = this.track(
+      new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color("#d8eef8"),
+        roughness: 0.06,
+        metalness: 0.02,
+        clearcoat: 0.95,
+        transparent: true,
+        opacity: 0.07,
+      })
+    );
+
+    const roundedRect = (w, h, r) => {
+      const s = new THREE.Shape();
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+      s.moveTo(-hw + r, hh);
+      s.lineTo(hw - r, hh);
+      s.quadraticCurveTo(hw, hh, hw, hh - r);
+      s.lineTo(hw, -hh + r * 1.4);
+      s.quadraticCurveTo(hw, -hh, hw - r * 1.4, -hh);
+      s.lineTo(-hw + r * 1.4, -hh);
+      s.quadraticCurveTo(-hw, -hh, -hw, -hh + r * 1.4);
+      s.lineTo(-hw, hh - r);
+      s.quadraticCurveTo(-hw, hh, -hw + r, hh);
+      return s;
+    };
+
+    const innerW = 0.046;
+    const innerH = 0.032;
+    const border = 0.0032;
+    const frameShape = roundedRect(innerW + border * 2, innerH + border * 2, 0.006);
+    frameShape.holes.push(roundedRect(innerW, innerH, 0.004));
+    const rimGeo = this.track(
+      new THREE.ExtrudeGeometry(frameShape, {
+        depth: 0.0035,
+        bevelEnabled: true,
+        bevelThickness: 0.0008,
+        bevelSize: 0.0008,
+        bevelSegments: 2,
+      })
+    );
+    const lensGeo = this.track(new THREE.ShapeGeometry(roundedRect(innerW, innerH, 0.004)));
+
+    [-1, 1].forEach((side) => {
+      const cx = side * 0.038;
+      const rim = new THREE.Mesh(rimGeo, frameMat);
+      rim.position.set(cx, 0, -0.001);
+      rim.rotation.y = side * -0.07;
+      g.add(rim);
+
+      const lens = new THREE.Mesh(lensGeo, lensMat);
+      lens.position.set(cx, 0, 0.001);
+      lens.rotation.y = side * -0.07;
+      g.add(lens);
+
+      const arm = new THREE.Mesh(
+        this.track(new RoundedBoxGeometry(0.0028, 0.0036, 0.125, 2, 0.001)),
+        frameMat
+      );
+      arm.position.set(cx + side * (innerW * 0.5 + border + 0.001), 0.008, -0.064);
+      arm.rotation.y = side * -0.09;
+      g.add(arm);
+    });
+
+    const bridge = new THREE.Mesh(
+      this.track(new RoundedBoxGeometry(0.022, 0.0035, 0.004, 2, 0.001)),
+      frameMat
+    );
+    bridge.position.set(0, 0.008, 0.002);
+    g.add(bridge);
+
+    spineBone.add(g);
+  }
+
+  /**
    * Builds and attaches the glowing cyber laptop in front of the auto-rigged custom character.
    */
   attachLaptopToCustomSpine(spineBone) {
@@ -789,8 +1047,8 @@ export class DevOpsCharacter {
     displayFace.rotation.y = Math.PI; // screen faces back toward character & Rear 3/4 view!
     lidPivot.add(displayFace);
 
-    const glow = new THREE.PointLight("#39FF14", 0.38, 1.15, 2);
-    glow.position.set(0, 0.16, -0.15);
+    const glow = new THREE.PointLight("#a7f3d0", 0.14, 0.85, 2);
+    glow.position.set(0, 0.14, -0.14);
     laptopGroup.add(glow);
 
     // Held open squarely in front of torso so both hands hold & type while walking forward along -Z
@@ -814,8 +1072,8 @@ export class DevOpsCharacter {
       const tan = curve.getTangentAt(u).normalize();
       const approxOut = new THREE.Vector3(
         pt.x * 0.4,
-        Math.max(0.0, (pt.y - 0.24) * 4.5),
-        pt.z < -0.02 ? pt.z : -0.06
+        Math.max(0.0, (pt.y - 0.25) * 4.5),
+        Math.abs(pt.z) < 0.02 ? (pt.z >= 0 ? 0.04 : -0.04) : pt.z
       ).normalize();
       const side = new THREE.Vector3().crossVectors(tan, approxOut).normalize();
       const out = new THREE.Vector3().crossVectors(side, tan).normalize();
@@ -904,13 +1162,20 @@ export class DevOpsCharacter {
     clasp.position.set(-0.04, -0.036, 0);
     bagGroup.add(clasp);
 
-    // Brushed titanium D-ring clasp on top edge where the diagonal crossbody strap anchors
+    // Brushed titanium D-rings on top rear & front edges where the continuous strap harness anchors
     const dRing = new THREE.Mesh(
       this.track(new THREE.TorusGeometry(0.018, 0.005, 8, 18)).rotateY(Math.PI / 2),
       buckleMat
     );
     dRing.position.set(0, 0.112, -0.01);
     bagGroup.add(dRing);
+
+    const dRingFront = new THREE.Mesh(
+      this.track(new THREE.TorusGeometry(0.018, 0.005, 8, 18)).rotateY(Math.PI / 2),
+      buckleMat
+    );
+    dRingFront.position.set(0, 0.112, 0.075);
+    bagGroup.add(dRingFront);
 
     const statusTag = new THREE.Mesh(
       this.track(new RoundedBoxGeometry(0.012, 0.012, 0.065, 2, 0.004)),
@@ -924,7 +1189,7 @@ export class DevOpsCharacter {
     bagGroup.rotation.set(0.05, 0.22, 0.10);
     hipsBone.add(bagGroup);
 
-    // Contoured flat 3.6cm tactical webbing strap hugging exact raycast hoodie surface points from opposite shoulder to bag D-ring
+    // Continuous 360° flat 3.8cm tactical webbing strap hugging both front chest & back across left shoulder into right bag D-rings
     if (spineBone) {
       const strapMat = this.track(
         new THREE.MeshStandardMaterial({
@@ -933,8 +1198,8 @@ export class DevOpsCharacter {
           metalness: 0.10,
         })
       );
-      const strapCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.132, 0.302, 0.015),
+      const backStrapCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.128, 0.305, -0.025),
         new THREE.Vector3(0.118, 0.248, -0.162),
         new THREE.Vector3(0.060, 0.205, -0.186),
         new THREE.Vector3(0.015, 0.165, -0.190),
@@ -943,12 +1208,25 @@ export class DevOpsCharacter {
         new THREE.Vector3(-0.160, -0.045, -0.186),
         new THREE.Vector3(-0.205, -0.083, -0.065),
       ]);
-      const strapGeo = this.buildFlatStrapGeometry(strapCurve, 44, 0.019, 0.0045);
-      const backStrap = new THREE.Mesh(strapGeo, strapMat);
+      const backStrapGeo = this.buildFlatStrapGeometry(backStrapCurve, 44, 0.019, 0.0045);
+      const backStrap = new THREE.Mesh(backStrapGeo, strapMat);
       backStrap.castShadow = true;
       spineBone.add(backStrap);
 
-      // Matte-titanium strap adjuster buckle flush over mid-back flat webbing
+      const frontStrapCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.128, 0.305, -0.025),
+        new THREE.Vector3(0.120, 0.285, 0.075),
+        new THREE.Vector3(0.058, 0.185, 0.166),
+        new THREE.Vector3(-0.045, 0.060, 0.176),
+        new THREE.Vector3(-0.145, -0.045, 0.132),
+        new THREE.Vector3(-0.205, -0.083, 0.022),
+      ]);
+      const frontStrapGeo = this.buildFlatStrapGeometry(frontStrapCurve, 36, 0.019, 0.0045);
+      const frontStrap = new THREE.Mesh(frontStrapGeo, strapMat);
+      frontStrap.castShadow = true;
+      spineBone.add(frontStrap);
+
+      // Matte-titanium strap adjuster buckles flush over mid-back & front-chest flat webbing
       const sliderMat = this.track(
         new THREE.MeshStandardMaterial({
           color: new THREE.Color("#526072"),
@@ -963,6 +1241,14 @@ export class DevOpsCharacter {
       midBuckle.position.set(0.015, 0.165, -0.194);
       midBuckle.rotation.set(0.10, -0.06, -0.78);
       spineBone.add(midBuckle);
+
+      const frontBuckle = new THREE.Mesh(
+        this.track(new RoundedBoxGeometry(0.044, 0.024, 0.014, 2, 0.004)),
+        sliderMat
+      );
+      frontBuckle.position.set(-0.020, 0.095, 0.180);
+      frontBuckle.rotation.set(-0.10, 0.12, 0.78);
+      spineBone.add(frontBuckle);
     }
   }
 
@@ -1096,6 +1382,34 @@ export class DevOpsCharacter {
     }
   }
 
+  /**
+   * Returns true when Harshal is standing still / idle so click-or-drag inspection is active.
+   */
+  isIdle() {
+    return this.customWalkWeight < 0.16 && this.walkWeight < 0.16;
+  }
+
+  /**
+   * Smoothly rotates Harshal by a signed radian delta around his vertical Y axis.
+   */
+  rotateInspectBy(deltaRad) {
+    this.inspectTargetYaw += deltaRad;
+  }
+
+  /**
+   * Advances Harshal's idle inspection heading cleanly by 90 degrees on single click/tap.
+   */
+  stepInspect90() {
+    this.inspectTargetYaw += Math.PI / 2;
+  }
+
+  /**
+   * Normalizes an angle to [-PI, PI] so turning back to forward takes the shortest arc.
+   */
+  _wrapAnglePI(angle) {
+    return ((((angle + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
+  }
+
   update({
     zPos = 0,
     dt = 0.016,
@@ -1107,6 +1421,7 @@ export class DevOpsCharacter {
     reducedMotion = false,
     showcaseWalk = false,
   }) {
+    const safeDt = Math.max(0.001, Math.min(dt, 1 / 30));
     this.root.position.z = zPos;
 
     if (this.customRimUniforms) {
@@ -1117,56 +1432,61 @@ export class DevOpsCharacter {
 
     if (this.useCustom && this.customRig) {
       this.updateCustomRig({ zPos, dt, elapsed, reducedMotion, showcaseWalk });
-      return;
-    }
-
-    if (!this.isLoaded || !this.mixer) {
+    } else if (this.isLoaded && this.mixer) {
+      const dz = zPos - this.prevZ;
+      const speed = Math.abs(dz) / safeDt;
       this.prevZ = zPos;
-      return;
-    }
 
-    const safeDt = Math.max(0.001, Math.min(dt, 1 / 30));
-    const dz = zPos - this.prevZ;
-    const speed = Math.abs(dz) / safeDt;
-    this.prevZ = zPos;
+      if (reducedMotion) {
+        if (this.walkAction) {
+          this.walkAction.setEffectiveWeight(0.85);
+          this.walkAction.time = 0.35;
+        }
+        if (this.idleAction) {
+          this.idleAction.setEffectiveWeight(0.15);
+        }
+        this.mixer.update(0);
+        this.applyLaptopHandsPose(0, zPos);
+      } else if (showcaseWalk) {
+        this.walkWeight = 1.0;
+        if (this.walkAction) {
+          this.walkAction.setEffectiveTimeScale(1.0);
+          this.walkAction.setEffectiveWeight(1);
+        }
+        if (this.idleAction) this.idleAction.setEffectiveWeight(0);
+        this.mixer.update(safeDt);
+      } else {
+        const targetWalk = THREE.MathUtils.clamp(speed / 5.5, 0, 1);
+        this.walkWeight = THREE.MathUtils.damp(this.walkWeight, targetWalk, 7.5, safeDt);
 
-    if (reducedMotion) {
-      if (this.walkAction) {
-        this.walkAction.setEffectiveWeight(0.85);
-        this.walkAction.time = 0.35;
-      }
-      if (this.idleAction) {
-        this.idleAction.setEffectiveWeight(0.15);
-      }
-      this.mixer.update(0);
-      this.applyLaptopHandsPose(0, zPos);
-      return;
-    }
+        const dir = dz <= 0 ? 1 : -1;
+        const walkRate = 0.9 + this.walkWeight * 0.55;
 
-    if (showcaseWalk) {
-      this.walkWeight = 1.0;
-      if (this.walkAction) {
-        this.walkAction.setEffectiveTimeScale(1.0);
-        this.walkAction.setEffectiveWeight(1);
+        if (this.walkAction && this.idleAction) {
+          this.walkAction.setEffectiveTimeScale(dir * walkRate);
+          this.walkAction.setEffectiveWeight(this.walkWeight);
+          this.idleAction.setEffectiveWeight(1 - this.walkWeight);
+        }
+        this.mixer.update(safeDt);
+        this.applyLaptopHandsPose(elapsed, zPos);
       }
-      if (this.idleAction) this.idleAction.setEffectiveWeight(0);
-      this.mixer.update(safeDt);
     } else {
-      const targetWalk = THREE.MathUtils.clamp(speed / 5.5, 0, 1);
-      this.walkWeight = THREE.MathUtils.damp(this.walkWeight, targetWalk, 7.5, safeDt);
-
-      const dir = dz <= 0 ? 1 : -1;
-      const walkRate = 0.9 + this.walkWeight * 0.55;
-
-      if (this.walkAction && this.idleAction) {
-        this.walkAction.setEffectiveTimeScale(dir * walkRate);
-        this.walkAction.setEffectiveWeight(this.walkWeight);
-        this.idleAction.setEffectiveWeight(1 - this.walkWeight);
-      }
-      this.mixer.update(safeDt);
+      this.prevZ = zPos;
     }
 
-    this.applyLaptopHandsPose(elapsed, zPos);
+    // Automatically ease Harshal back to facing forward (-Z) when active scrolling/walking resumes
+    const isActivelyWalking = !showcaseWalk && !this.isIdle();
+    if (isActivelyWalking && !this.isDraggingInspect && Math.abs(this.inspectTargetYaw) > 0.001) {
+      this.inspectYaw = this._wrapAnglePI(this.inspectYaw);
+      this.inspectTargetYaw = 0;
+    }
+    this.inspectYaw = THREE.MathUtils.damp(
+      this.inspectYaw,
+      this.inspectTargetYaw,
+      this.isDraggingInspect ? 18 : 8.5,
+      safeDt
+    );
+    this.root.rotation.y = this.inspectYaw;
   }
 
   dispose() {
