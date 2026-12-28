@@ -203,7 +203,7 @@ export class JourneyWorld {
     this.onPointerDown = (e) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       if (e.target?.closest?.("a, button, nav, .chapter-card, .hud-header, .journey-footer")) return;
-      if (!(this.characterTest || this.character?.isIdle())) return;
+      if (!this.characterTest) return;
       if (!this.isPointerOnCharacter(e.clientX, e.clientY)) return;
 
       this.charDragState = {
@@ -248,7 +248,7 @@ export class JourneyWorld {
         this.character?.stepInspect90();
       }
       if (this.canvas) {
-        this.canvas.style.cursor = this.isPointerOnCharacter(e.clientX, e.clientY) ? "grab" : "";
+        this.canvas.style.cursor = this.characterTest && this.isPointerOnCharacter(e.clientX, e.clientY) ? "grab" : "";
       }
     };
     this.onPointerLeave = () => {
@@ -345,7 +345,7 @@ export class JourneyWorld {
       return;
     }
 
-    if ((this.characterTest || this.character?.isIdle()) && this.isPointerOnCharacter(e.clientX, e.clientY)) {
+    if (this.characterTest && this.isPointerOnCharacter(e.clientX, e.clientY)) {
       this.hoveredCard = null;
       if (this.canvas) this.canvas.style.cursor = "grab";
       this.showTooltipAt(
