@@ -15,130 +15,137 @@ function makeCustomFaceTexture() {
   c.height = 512;
   const ctx = c.getContext("2d");
 
-  // Warm South-Asian matte skin base matching linear zoneCol
-  ctx.fillStyle = "#a27256";
+  // Warm South-Asian matte skin base aligned to linear skinCol
+  ctx.fillStyle = "#a97759";
   ctx.fillRect(0, 0, 512, 512);
 
-  // Soft 3D cheekbone highlight + nose/temple/chin sculpting gradients
-  const glow = ctx.createRadialGradient(256, 225, 24, 256, 245, 240);
-  glow.addColorStop(0, "rgba(218, 168, 134, 0.34)");
-  glow.addColorStop(0.65, "rgba(162, 114, 86, 0.0)");
-  glow.addColorStop(1, "rgba(74, 46, 32, 0.35)");
+  // Soft 3D cheekbone + forehead warmth gradient
+  const glow = ctx.createRadialGradient(256, 232, 24, 256, 248, 245);
+  glow.addColorStop(0, "rgba(222, 174, 140, 0.32)");
+  glow.addColorStop(0.62, "rgba(169, 119, 89, 0.0)");
+  glow.addColorStop(1, "rgba(82, 52, 36, 0.24)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle forehead hair fade at very top (cy = 0..64)
-  const hairGrad = ctx.createLinearGradient(0, 24, 0, 74);
-  hairGrad.addColorStop(0, "rgba(20, 20, 24, 0.96)");
-  hairGrad.addColorStop(0.65, "rgba(24, 22, 22, 0.45)");
-  hairGrad.addColorStop(1, "rgba(24, 22, 22, 0)");
+  // Soft upper forehead hairline blend (y = 1.698..1.74 -> cy = 0..76)
+  const hairGrad = ctx.createLinearGradient(0, 8, 0, 68);
+  hairGrad.addColorStop(0, "rgba(18, 19, 22, 0.96)");
+  hairGrad.addColorStop(0.6, "rgba(22, 20, 21, 0.45)");
+  hairGrad.addColorStop(1, "rgba(22, 20, 21, 0)");
   ctx.fillStyle = hairGrad;
-  ctx.fillRect(0, 0, 512, 76);
+  ctx.fillRect(0, 0, 512, 72);
 
-  // Subtle nose wing shading & bridge highlight
-  ctx.fillStyle = "rgba(115, 70, 50, 0.28)";
+  // Clean nose bridge highlight + warm subtle nostril shadow (cy = 228..304)
+  ctx.fillStyle = "rgba(224, 178, 146, 0.25)";
   ctx.beginPath();
-  ctx.ellipse(256, 276, 32, 14, 0, 0, Math.PI * 2);
+  ctx.ellipse(256, 254, 11, 44, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "rgba(215, 168, 136, 0.26)";
+  ctx.fillStyle = "rgba(110, 66, 46, 0.20)";
   ctx.beginPath();
-  ctx.ellipse(256, 228, 12, 40, 0, 0, Math.PI * 2);
+  ctx.ellipse(256, 304, 24, 10, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Softly contoured groomed full jawline beard + chin + sideburns (wrapping tightly around smile)
+  // Groomed natural jawline beard with soft skin-to-beard transition (no harsh black box)
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(36, 200);
-  ctx.quadraticCurveTo(64, 298, 128, 336);
-  ctx.quadraticCurveTo(188, 355, 256, 353);
-  ctx.quadraticCurveTo(324, 355, 384, 336);
-  ctx.quadraticCurveTo(448, 298, 476, 200);
-  ctx.lineTo(492, 512);
-  ctx.lineTo(20, 512);
+  ctx.moveTo(14, 232);
+  ctx.lineTo(42, 256);
+  ctx.quadraticCurveTo(68, 344, 146, 376);
+  ctx.quadraticCurveTo(200, 396, 256, 394);
+  ctx.quadraticCurveTo(312, 396, 366, 376);
+  ctx.quadraticCurveTo(444, 344, 470, 256);
+  ctx.lineTo(498, 232);
+  ctx.lineTo(508, 512);
+  ctx.lineTo(4, 512);
   ctx.closePath();
-  ctx.filter = "blur(8px)";
-  const beardGrad = ctx.createLinearGradient(0, 290, 0, 495);
-  beardGrad.addColorStop(0, "rgba(32, 26, 24, 0.72)");
-  beardGrad.addColorStop(0.32, "rgba(22, 18, 18, 0.94)");
-  beardGrad.addColorStop(1, "rgba(16, 14, 15, 0.98)");
+  ctx.filter = "blur(9px)";
+  const beardGrad = ctx.createLinearGradient(0, 336, 0, 505);
+  beardGrad.addColorStop(0, "rgba(44, 34, 30, 0.54)");
+  beardGrad.addColorStop(0.28, "rgba(25, 20, 19, 0.88)");
+  beardGrad.addColorStop(1, "rgba(16, 14, 15, 0.96)");
   ctx.fillStyle = beardGrad;
   ctx.fill();
   ctx.restore();
 
-  // Groomed dark moustache arching cleanly over confident smile (no pale mouth halo)
+  // Neat moustache tapering cleanly above smile corners
   ctx.save();
-  ctx.filter = "blur(2.5px)";
-  ctx.fillStyle = "#191514";
+  ctx.filter = "blur(2px)";
+  ctx.fillStyle = "rgba(30, 24, 22, 0.92)";
   ctx.beginPath();
-  ctx.moveTo(192, 344);
-  ctx.quadraticCurveTo(226, 316, 256, 326);
-  ctx.quadraticCurveTo(286, 316, 320, 344);
-  ctx.quadraticCurveTo(286, 338, 256, 340);
-  ctx.quadraticCurveTo(226, 338, 192, 344);
+  ctx.moveTo(194, 352);
+  ctx.quadraticCurveTo(226, 336, 256, 342);
+  ctx.quadraticCurveTo(286, 336, 318, 352);
+  ctx.quadraticCurveTo(286, 349, 256, 350);
+  ctx.quadraticCurveTo(226, 349, 194, 352);
   ctx.fill();
   ctx.restore();
 
-  // Confident gentle smile (warm thin lips + subtle horizontal smile curve)
-  ctx.fillStyle = "#8a5343";
+  // Natural warm closed smile (soft lip curve + subtle lower-lip highlight — reads warmly at any camera distance)
+  ctx.fillStyle = "#83483b";
   ctx.beginPath();
-  ctx.moveTo(206, 349);
-  ctx.quadraticCurveTo(256, 365, 306, 349);
-  ctx.quadraticCurveTo(256, 353, 206, 349);
+  ctx.moveTo(198, 353);
+  ctx.quadraticCurveTo(256, 368, 314, 353);
+  ctx.quadraticCurveTo(256, 381, 198, 353);
   ctx.fill();
 
-  ctx.fillStyle = "#e4ddd5";
+  ctx.fillStyle = "#aa6a59";
   ctx.beginPath();
-  ctx.moveTo(212, 349);
-  ctx.quadraticCurveTo(256, 359, 300, 349);
-  ctx.quadraticCurveTo(256, 351, 212, 349);
+  ctx.moveTo(212, 361);
+  ctx.quadraticCurveTo(256, 376, 300, 361);
+  ctx.quadraticCurveTo(256, 370, 212, 361);
   ctx.fill();
 
-  // Natural arched eyebrows & expressive warm almond eyes behind Wayfarer glasses
+  ctx.strokeStyle = "#5c2f26";
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(198, 353);
+  ctx.quadraticCurveTo(256, 369, 314, 353);
+  ctx.stroke();
+
+  // Friendly sculpted brows & expressive Pixar-style eyes (soft dark-espresso iris, zero harsh dots)
   [-1, 1].forEach((side) => {
-    const ex = 256 + side * 88;
-    const ey = 194;
+    const ex = 256 + side * 100;
+    const ey = 216;
 
-    // Tapered dark-espresso eyebrow arch sitting naturally just above the upper frame rim
-    ctx.strokeStyle = "#201916";
+    ctx.strokeStyle = "#1d1614";
     ctx.lineCap = "round";
-    ctx.lineWidth = 12;
+    ctx.lineWidth = 11;
     ctx.beginPath();
     ctx.moveTo(ex - side * 42, 152);
-    ctx.quadraticCurveTo(ex + side * 6, 138, ex + side * 44, 154);
+    ctx.quadraticCurveTo(ex + side * 4, 137, ex + side * 44, 150);
     ctx.stroke();
 
-    // Soft warm upper lid shadow + toned sclera + dark brown iris
-    ctx.fillStyle = "rgba(88, 52, 36, 0.28)";
+    ctx.fillStyle = "rgba(86, 50, 34, 0.20)";
     ctx.beginPath();
-    ctx.ellipse(ex, ey - 3, 27, 13, side * -0.04, 0, Math.PI * 2);
+    ctx.ellipse(ex, ey - 2, 30, 14, side * -0.03, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#d8cec4";
+    ctx.fillStyle = "#e3dbd2";
     ctx.beginPath();
-    ctx.ellipse(ex, ey, 22, 9.5, side * -0.03, 0, Math.PI * 2);
+    ctx.ellipse(ex, ey, 26, 12.5, side * -0.02, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#26160f";
+    ctx.fillStyle = "#2d1a11";
     ctx.beginPath();
-    ctx.arc(ex, ey, 9.5, 0, Math.PI * 2);
+    ctx.arc(ex, ey + 0.5, 13, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#0b090a";
+    ctx.fillStyle = "#0e0b0c";
     ctx.beginPath();
-    ctx.arc(ex, ey, 4.8, 0, Math.PI * 2);
+    ctx.arc(ex, ey + 0.5, 6.2, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
     ctx.beginPath();
-    ctx.arc(ex - 2.8, ey - 2.8, 2.2, 0, Math.PI * 2);
+    ctx.arc(ex - 4.2, ey - 3.6, 2.7, 0, Math.PI * 2);
     ctx.fill();
 
-    // Sleek dark upper eyelid lash line
-    ctx.strokeStyle = "#19120f";
+    ctx.strokeStyle = "#18110e";
     ctx.lineWidth = 3.8;
     ctx.beginPath();
-    ctx.moveTo(ex - 23, ey + 1);
-    ctx.quadraticCurveTo(ex, ey - 12, ex + 23, ey + 1);
+    ctx.moveTo(ex - 26, ey - 1);
+    ctx.quadraticCurveTo(ex, ey - 14, ex + 26, ey - 1);
     ctx.stroke();
   });
 
@@ -240,15 +247,17 @@ function applyStylizedRimShader(material, options = {}) {
           float isHoodie    = smoothstep(0.845, 0.865, ay);
           float axHead      = abs(ap.x);
 
-          // Projected front-face CanvasTexture + subtle side ears + strict throat collar V-opening
+          // Projected front-face CanvasTexture + full natural temple hair coverage above ears (no bald fade band)
           float isNeckMask  = smoothstep(1.44, 1.47, ay) * (1.0 - smoothstep(1.56, 1.59, ay)) * (1.0 - smoothstep(0.048, 0.066, length(ap.xz)));
-          float hairlineY   = 1.704 + smoothstep(0.02, 0.08, axHead) * 0.008;
-          float isFrontFace = smoothstep(-0.022, 0.010, ap.z) * smoothstep(1.482, 1.505, ay) * (1.0 - smoothstep(hairlineY, hairlineY + 0.024, ay)) * (1.0 - smoothstep(0.106, 0.125, axHead));
-          float isEars      = smoothstep(1.565, 1.580, ay) * (1.0 - smoothstep(1.630, 1.645, ay)) * smoothstep(0.088, 0.100, axHead) * (1.0 - smoothstep(0.115, 0.128, axHead)) * smoothstep(-0.032, -0.008, ap.z) * (1.0 - smoothstep(0.032, 0.052, ap.z));
-          float isSideburn  = smoothstep(1.56, 1.58, ay) * (1.0 - smoothstep(1.70, 1.72, ay)) * smoothstep(0.092, 0.104, axHead) * smoothstep(0.035, -0.015, ap.z);
-          float isHair      = clamp(smoothstep(1.565, 1.600, ay) * (1.0 - clamp(isFrontFace + isEars, 0.0, 1.0)) + isSideburn * (1.0 - isEars), 0.0, 1.0);
+          float hairlineY   = 1.698 + smoothstep(0.02, 0.085, axHead) * 0.010;
+          float isFrontFace = smoothstep(-0.004, 0.022, ap.z) * smoothstep(1.482, 1.505, ay) * (1.0 - smoothstep(hairlineY, hairlineY + 0.022, ay)) * (1.0 - smoothstep(0.104, 0.124, axHead));
+          float isEars      = smoothstep(1.560, 1.576, ay) * (1.0 - smoothstep(1.638, 1.652, ay)) * smoothstep(0.102, 0.115, axHead) * smoothstep(-0.040, -0.010, ap.z) * (1.0 - smoothstep(0.028, 0.048, ap.z));
+          float isHairTop   = smoothstep(hairlineY - 0.006, hairlineY + 0.018, ay);
+          float isHairSide  = smoothstep(1.638, 1.664, ay) * smoothstep(0.046, 0.014, ap.z) * smoothstep(0.088, 0.108, axHead);
+          float isHairBack  = smoothstep(1.560, 1.595, ay) * smoothstep(0.028, -0.010, ap.z) * (1.0 - isEars);
+          float isHair      = clamp(max(isHairTop, max(isHairSide, isHairBack)), 0.0, 1.0) * (1.0 - isFrontFace * 0.85);
 
-          vec2 faceUv = vec2(clamp((ap.x + 0.108) / 0.216, 0.0, 1.0), clamp((ay - 1.45) / 0.28, 0.0, 1.0));
+          vec2 faceUv = vec2(clamp((ap.x + 0.118) / 0.236, 0.0, 1.0), clamp((ay - 1.46) / 0.28, 0.0, 1.0));
           vec3 faceTexCol = texture2D(uFaceTex, faceUv).rgb;
 
           // Dropped rounded hood & dark ribbed cuffs (zero UV bleed)
@@ -318,7 +327,12 @@ function applyStylizedRimShader(material, options = {}) {
             * smoothstep(-0.08, -0.115, ep.z);
 
           vec3 seamCol = vec3(0.042, 1.0, 0.006);
-          totalEmissiveRadiance += seamCol * (sleevePiping * 0.44 + heelTab * 0.58);
+          float frontFaceWarmFill = smoothstep(-0.005, 0.025, ep.z)
+            * smoothstep(1.49, 1.52, ep.y)
+            * (1.0 - smoothstep(1.70, 1.72, ep.y))
+            * (1.0 - smoothstep(0.105, 0.128, ax));
+          totalEmissiveRadiance += seamCol * (sleevePiping * 0.44 + heelTab * 0.58)
+            + diffuseColor.rgb * (frontFaceWarmFill * 0.24);
           `
         );
     }
@@ -838,14 +852,14 @@ export class DevOpsCharacter {
     if (!spineBone) return;
     const g = new THREE.Group();
     g.name = "CustomEyeglasses";
-    // spineBone is at y = 1.08; eye center is 1.622 -> local y = 0.542, clean clearance at z = 0.156
-    g.position.set(0, 0.542, 0.156);
+    // spineBone is at y = 1.08; eye center is 1.624 -> local y = 0.544, resting flush at z = 0.163 over nose bridge
+    g.position.set(0, 0.546, 0.166);
 
     const frameMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#0c0f14"),
-        roughness: 0.30,
-        metalness: 0.18,
+        color: new THREE.Color("#0e1116"),
+        roughness: 0.28,
+        metalness: 0.16,
       })
     );
     const lensMat = this.track(
@@ -855,7 +869,7 @@ export class DevOpsCharacter {
         metalness: 0.02,
         clearcoat: 0.95,
         transparent: true,
-        opacity: 0.07,
+        opacity: 0.06,
       })
     );
 
@@ -866,57 +880,61 @@ export class DevOpsCharacter {
       s.moveTo(-hw + r, hh);
       s.lineTo(hw - r, hh);
       s.quadraticCurveTo(hw, hh, hw, hh - r);
-      s.lineTo(hw, -hh + r * 1.4);
-      s.quadraticCurveTo(hw, -hh, hw - r * 1.4, -hh);
-      s.lineTo(-hw + r * 1.4, -hh);
-      s.quadraticCurveTo(-hw, -hh, -hw, -hh + r * 1.4);
+      s.lineTo(hw, -hh + r * 1.35);
+      s.quadraticCurveTo(hw, -hh, hw - r * 1.35, -hh);
+      s.lineTo(-hw + r * 1.35, -hh);
+      s.quadraticCurveTo(-hw, -hh, -hw, -hh + r * 1.35);
       s.lineTo(-hw, hh - r);
       s.quadraticCurveTo(-hw, hh, -hw + r, hh);
       return s;
     };
 
-    const innerW = 0.046;
-    const innerH = 0.032;
-    const border = 0.0032;
-    const frameShape = roundedRect(innerW + border * 2, innerH + border * 2, 0.006);
-    frameShape.holes.push(roundedRect(innerW, innerH, 0.004));
+    const innerW = 0.050;
+    const innerH = 0.034;
+    const border = 0.0038;
+    const frameShape = roundedRect(innerW + border * 2, innerH + border * 2, 0.009);
+    frameShape.holes.push(roundedRect(innerW, innerH, 0.007));
     const rimGeo = this.track(
       new THREE.ExtrudeGeometry(frameShape, {
-        depth: 0.0035,
+        depth: 0.0036,
         bevelEnabled: true,
         bevelThickness: 0.0008,
         bevelSize: 0.0008,
         bevelSegments: 2,
       })
     );
-    const lensGeo = this.track(new THREE.ShapeGeometry(roundedRect(innerW, innerH, 0.004)));
+    const lensGeo = this.track(new THREE.ShapeGeometry(roundedRect(innerW, innerH, 0.005)));
 
     [-1, 1].forEach((side) => {
-      const cx = side * 0.038;
+      const cx = side * 0.046;
       const rim = new THREE.Mesh(rimGeo, frameMat);
       rim.position.set(cx, 0, -0.001);
-      rim.rotation.y = side * -0.07;
+      rim.rotation.y = side * -0.06;
       g.add(rim);
 
       const lens = new THREE.Mesh(lensGeo, lensMat);
       lens.position.set(cx, 0, 0.001);
-      lens.rotation.y = side * -0.07;
+      lens.rotation.y = side * -0.06;
       g.add(lens);
 
       const arm = new THREE.Mesh(
-        this.track(new RoundedBoxGeometry(0.0028, 0.0036, 0.125, 2, 0.001)),
+        this.track(new RoundedBoxGeometry(0.0032, 0.0038, 0.145, 2, 0.001)),
         frameMat
       );
-      arm.position.set(cx + side * (innerW * 0.5 + border + 0.001), 0.008, -0.064);
-      arm.rotation.y = side * -0.09;
-      g.add(arm);
+      // Connect hinge flush to outer frame corner (z = 0, x = +/-0.074) and angle -/+0.15 so rear rests cleanly over ear
+      const armPivot = new THREE.Group();
+      armPivot.position.set(cx + side * (innerW * 0.5 + border - 0.001), 0.009, 0.0);
+      armPivot.rotation.y = side * -0.15;
+      arm.position.set(0, 0, -0.0725);
+      armPivot.add(arm);
+      g.add(armPivot);
     });
 
     const bridge = new THREE.Mesh(
-      this.track(new RoundedBoxGeometry(0.022, 0.0035, 0.004, 2, 0.001)),
+      this.track(new RoundedBoxGeometry(0.022, 0.0042, 0.0042, 2, 0.001)),
       frameMat
     );
-    bridge.position.set(0, 0.008, 0.002);
+    bridge.position.set(0, 0.009, 0.002);
     g.add(bridge);
 
     spineBone.add(g);
