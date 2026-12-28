@@ -30,6 +30,74 @@ export function convertCustomMeshToSkinned(mesh, material) {
   const s = size.y > 0 ? 1.80 / size.y : 1;
   geom.translate(-center.x, -box.min.y, -center.z);
   geom.scale(s, s, s);
+
+  // Smooth C1 tuck of the baked-in Hunyuan3D front-left clay pouch onto the mirrored torso ellipse
+  // + gentle Laplacian face smoothing and sculpted eyewear-ridge flattening so real 3D glasses fit cleanly
+  const normPos = geom.attributes.position;
+  for (let i = 0; i < normPos.count; i++) {
+    const vx = normPos.getX(i);
+    const vy = normPos.getY(i);
+    const vz = normPos.getZ(i);
+    if (vy > 0.76 && vy < 1.22 && vx > 0.02 && vx < 0.27 && vz > 0.02) {
+      const wy =
+        THREE.MathUtils.smoothstep(vy, 0.76, 0.85) *
+        (1 - THREE.MathUtils.smoothstep(vy, 1.08, 1.22));
+      const wx =
+        THREE.MathUtils.smoothstep(vx, 0.02, 0.08) *
+        (1 - THREE.MathUtils.smoothstep(vx, 0.21, 0.27));
+      const wz = THREE.MathUtils.smoothstep(vz, 0.02, 0.10);
+      const w = wy * wx * wz;
+      if (w > 0.001) {
+        const clampedX = Math.min(vx, 0.195);
+        const zEll = 0.172 * Math.sqrt(Math.max(0, 1 - Math.min(1, (clampedX / 0.195) ** 2)));
+        if (vz > zEll) {
+          normPos.setZ(i, THREE.MathUtils.lerp(vz, zEll, w * 0.92));
+        }
+        if (vx > 0.185) {
+          normPos.setX(i, THREE.MathUtils.lerp(vx, 0.185, w * 0.75));
+        }
+      }
+    }
+  }
+
+  const indexAttr = geom.index;
+  if (indexAttr) {
+    const idxArr = indexAttr.array;
+    const sumX = new Float32Array(normPos.count);
+    const sumY = new Float32Array(normPos.count);
+    const sumZ = new Float32Array(normPos.count);
+    const cnt = new Uint16Array(normPos.count);
+    for (let t = 0; t < idxArr.length; t += 3) {
+      const a = idxArr[t];
+      const b = idxArr[t + 1];
+      const c = idxArr[t + 2];
+      const ax = normPos.getX(a), ay = normPos.getY(a), az = normPos.getZ(a);
+      const bx = normPos.getX(b), by = normPos.getY(b), bz = normPos.getZ(b);
+      const cx = normPos.getX(c), cy = normPos.getY(c), cz = normPos.getZ(c);
+      sumX[a] += bx + cx; sumY[a] += by + cy; sumZ[a] += bz + cz; cnt[a] += 2;
+      sumX[b] += ax + cx; sumY[b] += ay + cy; sumZ[b] += az + cz; cnt[b] += 2;
+      sumX[c] += ax + bx; sumY[c] += ay + by; sumZ[c] += az + bz; cnt[c] += 2;
+    }
+    for (let i = 0; i < normPos.count; i++) {
+      if (!cnt[i]) continue;
+      let vx = normPos.getX(i);
+      let vy = normPos.getY(i);
+      let vz = normPos.getZ(i);
+      if (vy > 1.48 && vy < 1.71 && vz > 0.045 && Math.abs(vx) < 0.098) {
+        const isNose = Math.abs(vx) < 0.022 && vy > 1.545 && vy < 1.625;
+        const wSmooth = isNose ? 0.14 : 0.44;
+        vx = THREE.MathUtils.lerp(vx, sumX[i] / cnt[i], wSmooth);
+        vy = THREE.MathUtils.lerp(vy, sumY[i] / cnt[i], wSmooth);
+        vz = THREE.MathUtils.lerp(vz, sumZ[i] / cnt[i], wSmooth);
+      }
+      if (vy > 1.58 && vy < 1.662 && Math.abs(vx) > 0.020 && Math.abs(vx) < 0.108 && vz > 0.130) {
+        const wy = THREE.MathUtils.smoothstep(vy, 1.58, 1.604) * (1 - THREE.MathUtils.smoothstep(vy, 1.640, 1.662));
+        const wx = THREE.MathUtils.smoothstep(Math.abs(vx), 0.020, 0.032) * (1 - THREE.MathUtils.smoothstep(Math.abs(vx), 0.090, 0.108));
+        vz = THREE.MathUtils.lerp(vz, 0.134, wy * wx * 0.88);
+      }
+      normPos.setXYZ(i, vx, vy, vz);
+    }
+  }
   geom.computeVertexNormals();
 
   // Joint pivot coordinates in normalized upright metric space (+Z = front, +X = character left)
